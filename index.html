@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F6EFD9" />
+  <title>Vibe Check — The Totally Unofficial Quiz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap');
+
+    :root {
+      --ink: #171717;
+      --paper: #f7f0dc;
+      --white: #fffdf6;
+      --yellow: #f8df45;
+      --pink: #f45aa5;
+      --blue: #3155e7;
+      --cyan: #46c7d8;
+      --orange: #f1783b;
+      --green: #8bd66d;
+      --line: 2px solid var(--ink);
+      --shadow: 8px 8px 0 var(--ink);
+      --soft-shadow: 4px 4px 0 var(--ink);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(23, 23, 23, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 23, 23, .055) 1px, transparent 1px),
+        var(--paper);
+      background-size: 26px 26px;
+      font-family: "DM Sans", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    button { font: inherit; }
+
+    button:focus-visible {
+      outline: 4px solid var(--blue);
+      outline-offset: 4px;
+    }
+
+    .site-shell {
+      width: min(1440px, calc(100% - 32px));
+      margin: 16px auto;
+      min-height: calc(100vh - 32px);
+      border: var(--line);
+      background: var(--white);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .topbar {
+      min-height: 74px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-bottom: var(--line);
+      padding: 0 24px;
+      background: var(--white);
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      font-size: 20px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border: var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--yellow);
+      transform: rotate(-7deg);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .brand-mark svg { width: 22px; height: 22px; }
+
+    .top-note {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      border: var(--line);
+      padding: 8px 12px;
+      background: var(--pink);
+      transform: rotate(1deg);
+    }
+
+    .top-status {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 1.5s steps(2) infinite;
+    }
+
+    @keyframes blink { 50% { opacity: .25; } }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: in .35s ease both; }
+
+    @keyframes in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro */
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(380px, .92fr);
+      min-height: calc(100vh - 108px);
+    }
+
+    .intro-copy {
+      padding: clamp(36px, 6vw, 86px);
+      border-right: var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .intro-copy::before {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border: var(--line);
+      border-radius: 50%;
+      right: -75px;
+      top: 80px;
+      background: var(--cyan);
+    }
+
+    .kicker {
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: var(--line);
+      background: var(--yellow);
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: rotate(-1deg);
+      margin-bottom: 28px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Syne", sans-serif;
+      margin: 0;
+      letter-spacing: -.055em;
+    }
+
+    .intro h1 {
+      max-width: 780px;
+      font-size: clamp(58px, 8vw, 126px);
+      line-height: .83;
+      text-transform: uppercase;
+    }
+
+    .intro h1 .scribble {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+
+    .intro h1 .scribble::after {
+      content: "";
+      position: absolute;
+      left: -2%;
+      right: -4%;
+      bottom: 5%;
+      height: 23%;
+      background: var(--pink);
+      z-index: -1;
+      transform: rotate(-2deg);
+    }
+
+    .intro-description {
+      max-width: 610px;
+      margin: 30px 0 0;
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.55;
+    }
+
+    .intro-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 34px;
+    }
+
+    .main-button,
+    .ghost-button {
+      min-height: 58px;
+      border: var(--line);
+      padding: 0 22px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .main-button {
+      background: var(--yellow);
+      box-shadow: 6px 6px 0 var(--ink);
+      font-size: 16px;
+    }
+
+    .main-button:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 9px 9px 0 var(--ink);
+    }
+
+    .main-button:active {
+      transform: translate(5px, 5px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .ghost-button {
+      background: var(--white);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .tiny-copy {
+      font-size: 12px;
+      line-height: 1.5;
+      max-width: 230px;
+      color: #484848;
+    }
+
+    .intro-art {
+      position: relative;
+      min-height: 610px;
+      background: var(--blue);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .art-grid {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+
+    .sunburst {
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        var(--yellow) 0deg 10deg,
+        transparent 10deg 20deg
+      );
+      opacity: .95;
+      animation: rotateSlow 30s linear infinite;
+    }
+
+    @keyframes rotateSlow { to { transform: rotate(360deg); } }
+
+    .detector {
+      width: min(78%, 430px);
+      aspect-ratio: 1 / 1.1;
+      border: 3px solid var(--ink);
+      border-radius: 44% 44% 40% 40%;
+      background: var(--paper);
+      box-shadow: 14px 14px 0 var(--ink);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-3deg);
+      z-index: 2;
+    }
+
+    .detector-face {
+      width: 58%;
+      aspect-ratio: 1;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: var(--pink);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eye {
+      position: absolute;
+      top: 34%;
+      width: 22px;
+      height: 28px;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: var(--white);
+    }
+
+    .eye::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+      bottom: 3px;
+      right: 2px;
+    }
+
+    .eye.left { left: 25%; }
+    .eye.right { right: 25%; }
+
+    .smile {
+      position: absolute;
+      width: 58px;
+      height: 28px;
+      border: 4px solid var(--ink);
+      border-top: 0;
+      border-radius: 0 0 60px 60px;
+      bottom: 20%;
+    }
+
+    .detector-label {
+      margin-top: 30px;
+      font-family: "Syne", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: var(--line);
+      padding: 10px 14px;
+      background: var(--yellow);
+    }
+
+    .dial-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .dial {
+      width: 42px;
+      height: 42px;
+      border: var(--line);
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .dial:nth-child(2) { background: var(--orange); }
+
+    .floating-tag {
+      position: absolute;
+      border: var(--line);
+      box-shadow: var(--soft-shadow);
+      background: var(--white);
+      padding: 10px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      z-index: 4;
+    }
+
+    .floating-tag.one { left: 7%; top: 10%; transform: rotate(-6deg); }
+    .floating-tag.two { right: 5%; bottom: 10%; transform: rotate(5deg); background: var(--green); }
+
+    .ticker {
+      border-top: var(--line);
+      background: var(--yellow);
+      overflow: hidden;
+      white-space: nowrap;
+      height: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      min-width: max-content;
+      font-family: "Syne", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      animation: ticker 22s linear infinite;
+    }
+
+    @keyframes ticker { to { transform: translateX(-50%); } }
+
+    /* Quiz */
+    .quiz-layout {
+      min-height: calc(100vh - 108px);
+      display: grid;
+      grid-template-columns: minmax(330px, 42%) minmax(0, 58%);
+    }
+
+    .quiz-visual {
+      border-right: var(--line);
+      padding: clamp(26px, 4vw, 52px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--yellow);
+      position: relative;
+      overflow: hidden;
+      transition: background .25s ease;
+    }
+
+    .quiz-visual::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border: var(--line);
+      border-radius: 50%;
+      left: -100px;
+      bottom: -120px;
+      background: rgba(255,255,255,.22);
+    }
+
+    .progress-cluster {
+      position: relative;
+      z-index: 2;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 12px;
+    }
+
+    .progress-rail {
+      height: 16px;
+      border: var(--line);
+      background: var(--white);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 16.6%;
+      background: var(--ink);
+      transition: width .35s ease;
+    }
+
+    .question-poster {
+      position: relative;
+      z-index: 2;
+      align-self: center;
+      width: min(92%, 390px);
+      aspect-ratio: 1;
+      border: 3px solid var(--ink);
+      background: var(--white);
+      box-shadow: 12px 12px 0 var(--ink);
+      display: grid;
+      place-items: center;
+      transform: rotate(-2deg);
+      margin: 34px 0;
+    }
+
+    .question-poster svg {
+      width: 72%;
+      height: 72%;
+      overflow: visible;
+    }
+
+    .poster-label {
+      position: absolute;
+      right: -22px;
+      bottom: 24px;
+      border: var(--line);
+      background: var(--pink);
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      transform: rotate(5deg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .visual-caption {
+      position: relative;
+      z-index: 2;
+      max-width: 430px;
+    }
+
+    .visual-caption h3 {
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: .95;
+      text-transform: uppercase;
+    }
+
+    .visual-caption p {
+      margin: 13px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 370px;
+    }
+
+    .question-pane {
+      background: var(--white);
+      padding: clamp(34px, 5vw, 76px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .question-number {
+      width: fit-content;
+      border: var(--line);
+      background: var(--cyan);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      box-shadow: 3px 3px 0 var(--ink);
+      margin-bottom: 25px;
+    }
+
+    .question-pane h2 {
+      max-width: 760px;
+      font-size: clamp(42px, 5.6vw, 82px);
+      line-height: .96;
+      text-transform: uppercase;
+    }
+
+    .question-help {
+      margin: 18px 0 28px;
+      font-size: 16px;
+      line-height: 1.55;
+      max-width: 620px;
+      color: #444;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+      max-width: 780px;
+    }
+
+    .answer-button {
+      width: 100%;
+      min-height: 84px;
+      border: var(--line);
+      background: var(--white);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 50px 1fr auto;
+      align-items: center;
+      gap: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    .answer-button:hover {
+      background: var(--yellow);
+      transform: translate(-4px, -4px);
+      box-shadow: 7px 7px 0 var(--ink);
+    }
+
+    .answer-key {
+      width: 42px;
+      height: 42px;
+      border: var(--line);
+      display: grid;
+      place-items: center;
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      background: var(--paper);
+    }
+
+    .answer-copy strong {
+      display: block;
+      font-family: "Syne", sans-serif;
+      font-size: 16px;
+      margin-bottom: 3px;
+    }
+
+    .answer-copy span {
+      font-size: 13px;
+      color: #525252;
+    }
+
+    .answer-arrow {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    /* Analysis */
+    .analysis-layout {
+      min-height: calc(100vh - 108px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .analysis-copy {
+      padding: clamp(38px, 6vw, 88px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: var(--line);
+      background: var(--pink);
+    }
+
+    .analysis-copy h2 {
+      font-size: clamp(62px, 8vw, 118px);
+      line-height: .82;
+      text-transform: uppercase;
+      max-width: 650px;
+    }
+
+    .analysis-copy p {
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 540px;
+      margin-top: 28px;
+    }
+
+    .analysis-machine {
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: var(--cyan);
+      overflow: hidden;
+      padding: 40px;
+    }
+
+    .analysis-machine::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent 0 22px,
+        rgba(23,23,23,.1) 22px 24px
+      );
+    }
+
+    .machine-box {
+      width: min(86%, 470px);
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 14px 14px 0 var(--ink);
+      padding: 34px;
+      position: relative;
+      z-index: 2;
+      transform: rotate(2deg);
+    }
+
+    .machine-screen {
+      aspect-ratio: 1.55;
+      border: 3px solid var(--ink);
+      background: var(--ink);
+      color: var(--green);
+      padding: 22px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .machine-screen::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--green);
+      opacity: .6;
+      top: 0;
+      animation: scanline 1.8s linear infinite;
+    }
+
+    @keyframes scanline { to { transform: translateY(190px); } }
+
+    .machine-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .big-knob {
+      width: 58px;
+      height: 58px;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 4px 4px 0 var(--ink);
+      animation: knob 1s steps(4) infinite;
+    }
+
+    @keyframes knob {
+      25% { transform: rotate(45deg); }
+      50% { transform: rotate(90deg); }
+      75% { transform: rotate(135deg); }
+      100% { transform: rotate(180deg); }
+    }
+
+    .lights { display: flex; gap: 9px; }
+    .light {
+      width: 22px;
+      height: 22px;
+      border: var(--line);
+      border-radius: 50%;
+      background: var(--yellow);
+      animation: blink .8s steps(2) infinite;
+    }
+    .light:nth-child(2) { background: var(--pink); animation-delay: .2s; }
+    .light:nth-child(3) { background: var(--green); animation-delay: .4s; }
+
+    /* Result */
+    .result {
+      min-height: calc(100vh - 108px);
+      background: var(--yellow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-word {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: var(--line);
+      min-height: 440px;
+    }
+
+    .letter-block {
+      border-right: var(--line);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .letter-block:last-child { border-right: 0; }
+    .letter-block:nth-child(1) { background: var(--pink); }
+    .letter-block:nth-child(2) { background: var(--cyan); }
+    .letter-block:nth-child(3) { background: var(--orange); }
+
+    .letter-block span {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: clamp(160px, 27vw, 430px);
+      line-height: .7;
+      letter-spacing: -.1em;
+      transform: translateX(-.04em);
+      animation: letterPop .55s cubic-bezier(.2,.9,.3,1.3) both;
+    }
+
+    .letter-block:nth-child(2) span { animation-delay: .12s; }
+    .letter-block:nth-child(3) span { animation-delay: .24s; }
+
+    @keyframes letterPop {
+      from { transform: translateY(80px) rotate(8deg) scale(.5); opacity: 0; }
+      to { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+    }
+
+    .result-bottom {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      min-height: 260px;
+    }
+
+    .result-message {
+      padding: clamp(28px, 4vw, 52px);
+      border-right: var(--line);
+      background: var(--white);
+    }
+
+    .result-message h2 {
+      font-size: clamp(28px, 4vw, 52px);
+      text-transform: uppercase;
+      line-height: .95;
+      max-width: 760px;
+    }
+
+    .result-message p {
+      margin: 18px 0 0;
+      line-height: 1.55;
+      max-width: 740px;
+    }
+
+    .disclaimer {
+      margin-top: 18px !important;
+      border-left: 8px solid var(--pink);
+      padding-left: 14px;
+      font-size: 13px;
+      color: #3e3e3e;
+    }
+
+    .result-actions {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      background: var(--green);
+    }
+
+    .result-actions button { width: 100%; }
+
+    .confetti-piece {
+      position: fixed;
+      z-index: 50;
+      top: -30px;
+      width: 12px;
+      height: 22px;
+      border: 2px solid var(--ink);
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin));
+        opacity: .5;
+      }
+    }
+
+    @media (max-width: 940px) {
+      .topbar { grid-template-columns: 1fr auto; }
+      .top-note { display: none; }
+
+      .intro {
+        grid-template-columns: 1fr;
+      }
+
+      .intro-copy {
+        border-right: 0;
+        border-bottom: var(--line);
+      }
+
+      .intro-art { min-height: 560px; }
+
+      .quiz-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-visual {
+        border-right: 0;
+        border-bottom: var(--line);
+        min-height: 420px;
+      }
+
+      .question-poster {
+        width: min(65vw, 310px);
+        margin: 28px auto;
+      }
+
+      .visual-caption {
+        max-width: 100%;
+      }
+
+      .analysis-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .analysis-copy {
+        border-right: 0;
+        border-bottom: var(--line);
+      }
+
+      .analysis-machine { min-height: 570px; }
+
+      .result-bottom { grid-template-columns: 1fr; }
+      .result-message { border-right: 0; border-bottom: var(--line); }
+    }
+
+    @media (max-width: 640px) {
+      .site-shell {
+        width: calc(100% - 16px);
+        margin: 8px auto;
+        min-height: calc(100vh - 16px);
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+
+      .topbar {
+        min-height: 64px;
+        padding: 0 14px;
+      }
+
+      .brand { font-size: 17px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .top-status { font-size: 11px; }
+
+      .intro-copy { padding: 42px 22px; }
+      .intro h1 { font-size: clamp(54px, 19vw, 82px); }
+      .intro-description { font-size: 16px; }
+      .intro-art { min-height: 440px; }
+      .detector { width: 75%; box-shadow: 9px 9px 0 var(--ink); }
+      .sunburst { width: 390px; height: 390px; }
+      .floating-tag.one { left: 3%; top: 8%; }
+      .floating-tag.two { right: 2%; bottom: 7%; }
+
+      .quiz-visual { padding: 22px; min-height: 380px; }
+      .question-pane { padding: 34px 22px 44px; }
+      .question-pane h2 { font-size: clamp(38px, 12vw, 58px); }
+      .answer-button {
+        min-height: 78px;
+        grid-template-columns: 42px 1fr;
+      }
+      .answer-arrow { display: none; }
+      .answer-key { width: 38px; height: 38px; }
+
+      .analysis-copy { padding: 44px 22px; }
+      .analysis-copy h2 { font-size: clamp(58px, 19vw, 90px); }
+      .analysis-machine { min-height: 470px; padding: 26px; }
+      .machine-box { width: 100%; padding: 22px; box-shadow: 9px 9px 0 var(--ink); }
+
+      .result-word { min-height: 280px; }
+      .letter-block span { font-size: clamp(110px, 35vw, 190px); }
+      .result-message, .result-actions { padding: 28px 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="site-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.8 14.2 9l6.5.2-5.1 4 1.8 6.3-5.4-3.7-5.4 3.7 1.8-6.3-5.1-4L9.8 9 12 2.8Z" fill="#171717"/>
+          </svg>
+        </div>
+        Vibe Check
+      </div>
+
+      <div class="top-note">Absolutely unofficial</div>
+
+      <div class="top-status">
+        <span class="status-dot"></span>
+        Fake science online
+      </div>
+    </header>
+
+    <section id="introScreen" class="screen active">
+      <div class="intro">
+        <div class="intro-copy">
+          <div class="kicker">✦ Six deeply unserious questions</div>
+          <h1>How loud is your <span class="scribble">vibe?</span></h1>
+          <p class="intro-description">
+            A tiny personality test built with no evidence, too much confidence, and one suspiciously cheerful machine.
+          </p>
+
+          <div class="intro-actions">
+            <button class="main-button" id="startButton">Start the ridiculous test →</button>
+            <p class="tiny-copy">Takes about 45 seconds. Results should not be shown to a licensed professional.</p>
+          </div>
+        </div>
+
+        <div class="intro-art" aria-hidden="true">
+          <div class="art-grid"></div>
+          <div class="sunburst"></div>
+          <div class="floating-tag one">Vibes in</div>
+          <div class="floating-tag two">Drama out</div>
+
+          <div class="detector">
+            <div class="detector-face">
+              <span class="eye left"></span>
+              <span class="eye right"></span>
+              <span class="smile"></span>
+            </div>
+            <div class="detector-label">Vibe detector</div>
+            <div class="dial-row">
+              <span class="dial"></span>
+              <span class="dial"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          NOT SCIENCE ✦ JUST VIBES ✦ NO DATA DRAMA ✦ POSSIBLY FABULOUS ✦ NOT SCIENCE ✦ JUST VIBES ✦ NO DATA DRAMA ✦ POSSIBLY FABULOUS ✦
+        </div>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="screen">
+      <div class="quiz-layout">
+        <aside id="quizVisual" class="quiz-visual">
+          <div class="progress-cluster">
+            <div class="progress-meta">
+              <span id="progressText">01 / 06</span>
+              <span id="vibeText">Warming up</span>
+            </div>
+            <div class="progress-rail" aria-label="Quiz progress">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="question-poster">
+            <div id="questionArt"></div>
+            <span class="poster-label">Choose honestly-ish</span>
+          </div>
+
+          <div class="visual-caption">
+            <h3 id="visualTitle">Main character test</h3>
+            <p id="visualText">The machine is looking for confidence, confusion, and unnecessary theatricality.</p>
+          </div>
+        </aside>
+
+        <div class="question-pane">
+          <div id="questionNumber" class="question-number">Question one</div>
+          <h2 id="questionTitle"></h2>
+          <p id="questionHelp" class="question-help"></p>
+          <div id="answers" class="answers"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="analysisScreen" class="screen">
+      <div class="analysis-layout">
+        <div class="analysis-copy">
+          <div class="kicker">Processing questionable evidence</div>
+          <h2>Hold on. This is dramatic.</h2>
+          <p id="analysisMessage">Comparing your answers with three glitter-covered spreadsheets.</p>
+        </div>
+
+        <div class="analysis-machine">
+          <div class="machine-box">
+            <div class="machine-screen">
+              <div>&gt; BOOTING VIBE_OS...</div>
+              <div>&gt; BRUNCH INDEX: 98%</div>
+              <div>&gt; DRAMA SIGNAL: STRONG</div>
+              <div id="terminalLine">&gt; CONSULTING THE ORACLE...</div>
+            </div>
+            <div class="machine-controls">
+              <div class="big-knob"></div>
+              <div class="lights">
+                <span class="light"></span>
+                <span class="light"></span>
+                <span class="light"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <div class="result">
+        <div class="result-word" aria-label="Gay">
+          <div class="letter-block"><span>G</span></div>
+          <div class="letter-block"><span>A</span></div>
+          <div class="letter-block"><span>Y</span></div>
+        </div>
+
+        <div class="result-bottom">
+          <div class="result-message">
+            <h2>The completely fake machine has reached a very loud conclusion.</h2>
+            <p>
+              Your vibe has officially exceeded normal measuring equipment. The machine recommends better lighting, a dramatic playlist, and absolutely no explanation.
+            </p>
+            <p class="disclaimer">
+              <strong>Real note:</strong> this is only a joke quiz. A website cannot determine anyone’s sexuality, and only a person can define their own identity.
+            </p>
+          </div>
+
+          <div class="result-actions">
+            <button class="main-button" id="shareButton">Share the nonsense ✦</button>
+            <button class="ghost-button" id="restartButton">Take it again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="confetti" aria-hidden="true"></div>
+
+  <script>
+    const art = {
+      entrance: `
+        <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="54" y="45" width="192" height="210" rx="16" fill="#3155E7" stroke="#171717" stroke-width="6"/>
+          <path d="M95 255V88h110v167" fill="#F7F0DC" stroke="#171717" stroke-width="6"/>
+          <circle cx="178" cy="171" r="7" fill="#171717"/>
+          <path d="M72 71 48 49M228 71l24-22M150 38V10" stroke="#171717" stroke-width="7" stroke-linecap="round"/>
+          <path d="M121 211c15-7 43-7 58 0" stroke="#F45AA5" stroke-width="10" stroke-linecap="round"/>
+          <path d="m229 204 24-7-12 23" fill="#F8DF45" stroke="#171717" stroke-width="5"/>
+        </svg>`,
+      drink: `
+        <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M95 73h110l-13 176H108L95 73Z" fill="#46C7D8" stroke="#171717" stroke-width="6"/>
+          <path d="M80 73h140" stroke="#171717" stroke-width="10" stroke-linecap="round"/>
+          <path d="m153 72 30-49" stroke="#171717" stroke-width="7" stroke-linecap="round"/>
+          <path d="m183 23 35 17" stroke="#171717" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="133" cy="153" r="8" fill="#171717"/>
+          <circle cx="168" cy="153" r="8" fill="#171717"/>
+          <path d="M127 184c15 14 33 14 48 0" stroke="#171717" stroke-width="7" stroke-linecap="round"/>
+          <path d="M72 123 38 107M228 123l34-16" stroke="#F45AA5" stroke-width="8" stroke-linecap="round"/>
+        </svg>`,
+      song: `
+        <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="116" cy="214" r="31" fill="#F45AA5" stroke="#171717" stroke-width="6"/>
+          <circle cx="218" cy="179" r="31" fill="#F8DF45" stroke="#171717" stroke-width="6"/>
+          <path d="M144 214V78l102-23v124" stroke="#171717" stroke-width="10" stroke-linejoin="round"/>
+          <path d="m144 108 102-23" stroke="#171717" stroke-width="10"/>
+          <path d="M54 118c27-27 52-27 79 0M41 82c34-35 71-35 106 0" stroke="#3155E7" stroke-width="8" stroke-linecap="round"/>
+          <path d="m234 226 22 17M252 211l27 3" stroke="#171717" stroke-width="6" stroke-linecap="round"/>
+        </svg>`,
+      color: `
+        <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M150 38c64 0 116 45 116 100 0 37-24 55-54 55h-17c-13 0-22 12-18 24l3 9c6 18-8 36-27 36h-3C85 262 34 211 34 150S85 38 150 38Z" fill="#F7F0DC" stroke="#171717" stroke-width="6"/>
+          <circle cx="89" cy="124" r="20" fill="#F45AA5" stroke="#171717" stroke-width="5"/>
+          <circle cx="138" cy="88" r="20" fill="#F8DF45" stroke="#171717" stroke-width="5"/>
+          <circle cx="194" cy="101" r="20" fill="#46C7D8" stroke="#171717" stroke-width="5"/>
+          <circle cx="219" cy="151" r="20" fill="#8BD66D" stroke="#171717" stroke-width="5"/>
+          <circle cx="121" cy="172" r="7" fill="#171717"/>
+          <circle cx="158" cy="172" r="7" fill="#171717"/>
+          <path d="M119 203c13 12 28 12 41 0" stroke="#171717" stroke-width="7" stroke-linecap="round"/>
+        </svg>`,
+      glitter: `
+        <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="m150 32 20 74 72-25-52 57 60 44-76-10-10 77-28-72-70 33 45-63-64-36 77 1 26-80Z" fill="#F8DF45" stroke="#171717" stroke-width="6" stroke-linejoin="round"/>
+          <circle cx="128" cy="140" r="8" fill="#171717"/>
+          <circle cx="167" cy="140" r="8" fill="#171717"/>
+          <path d="M123 174c17 15 35 15 52 0" stroke="#171717" stroke-width="7" stroke-linecap="round"/>
+          <path d="m63 55 7 20 20 7-20 7-7 20-7-20-20-7 20-7 7-20Z" fill="#F45AA5" stroke="#171717" stroke-width="4"/>
+          <path d="m241 214 6 16 16 6-16 6-6 16-6-16-16-6 16-6 6-16Z" fill="#46C7D8" stroke="#171717" stroke-width="4"/>
+        </svg>`,
+      brunch: `
+        <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="174" rx="111" ry="75" fill="#F7F0DC" stroke="#171717" stroke-width="6"/>
+          <ellipse cx="150" cy="169" rx="77" ry="48" fill="#F1783B" stroke="#171717" stroke-width="6"/>
+          <path d="M129 129c28-32 83-2 71 38-11 40-75 43-92 9-11-22-2-37 21-47Z" fill="#FFFDF6" stroke="#171717" stroke-width="6"/>
+          <circle cx="157" cy="159" r="22" fill="#F8DF45" stroke="#171717" stroke-width="5"/>
+          <path d="M73 73h154M88 50l-14 23M212 50l15 23" stroke="#171717" stroke-width="7" stroke-linecap="round"/>
+          <path d="m50 212-19 17M250 212l19 17" stroke="#3155E7" stroke-width="8" stroke-linecap="round"/>
+        </svg>`
+    };
+
+    const questions = [
+      {
+        color: "#F8DF45",
+        art: art.entrance,
+        vibe: "Warming up",
+        visualTitle: "Main character test",
+        visualText: "The machine is looking for confidence, confusion, and unnecessary theatricality.",
+        number: "Question one",
+        title: "How do you enter a room when everyone is already looking?",
+        help: "Pick the response your inner main character would defend in court.",
+        options: [
+          ["Smoke machine", "No context. Just atmosphere."],
+          ["Normal walking", "Suspiciously responsible."],
+          ["A small spin", "Subtle, but legally still choreography."],
+          ["Immediately leave", "Mysterious. Powerful. Efficient."]
+        ]
+      },
+      {
+        color: "#46C7D8",
+        art: art.drink,
+        vibe: "Beverage profiling",
+        visualTitle: "Drink psychology",
+        visualText: "A completely invented field with excellent branding and no peer review.",
+        number: "Question two",
+        title: "Your drink order has become your personality. What is it?",
+        help: "There is no correct answer. There are, however, several loud ones.",
+        options: [
+          ["Iced coffee", "Even during an actual blizzard."],
+          ["Matcha", "Green, calm and slightly expensive."],
+          ["The cheapest thing", "Financial maturity detected."],
+          ["Water", "A genuinely shocking plot twist."]
+        ]
+      },
+      {
+        color: "#F45AA5",
+        art: art.song,
+        vibe: "Volume increasing",
+        visualTitle: "Emergency concert",
+        visualText: "The room is empty, the lighting is bad, and yet the performance must continue.",
+        number: "Question three",
+        title: "A dramatic song starts playing. What happens next?",
+        help: "The machine can hear you through absolutely no microphone.",
+        options: [
+          ["Full concert", "Vocals, choreography, imaginary crowd."],
+          ["Silent lip-sync", "Controlled. Precise. Devastating."],
+          ["Stand completely still", "But the eyes tell the entire story."],
+          ["Skip it", "The machine would like a word."]
+        ]
+      },
+      {
+        color: "#3155E7",
+        art: art.color,
+        vibe: "Design crisis",
+        visualTitle: "One tiny decision",
+        visualText: "This question has delayed entire launches and ended several group chats.",
+        number: "Question four",
+        title: "You need to choose one color. How long does it take?",
+        help: "Think carefully, but not so carefully that this becomes a real project.",
+        options: [
+          ["Three seconds", "Decision made. Regret scheduled."],
+          ["Forty-five minutes", "There are seventeen valid purples."],
+          ["Black. Always.", "A minimalist with secrets."],
+          ["Random choice", "Chaos is also a design system."]
+        ]
+      },
+      {
+        color: "#8BD66D",
+        art: art.glitter,
+        vibe: "Sparkle warning",
+        visualTitle: "Permanent material",
+        visualText: "Glitter does not leave. It simply changes ownership.",
+        number: "Question five",
+        title: "Someone spills glitter near you. Your immediate reaction?",
+        help: "Remember: this substance will still be in the room next year.",
+        options: [
+          ["Finally", "The environment has improved."],
+          ["Find a vacuum", "A practical legend appears."],
+          ["Accept my fate", "You understand the universe."],
+          ["Run away", "Too late. It is already on you."]
+        ]
+      },
+      {
+        color: "#F1783B",
+        art: art.brunch,
+        vibe: "Final calibration",
+        visualTitle: "Brunch protocol",
+        visualText: "The fate of the entire test now rests on eggs and scheduling.",
+        number: "Question six",
+        title: "The group chat says “brunch?” What do you reply?",
+        help: "Final answer. The fake machine is now dangerously confident.",
+        options: [
+          ["Send location", "No hesitation. Only logistics."],
+          ["What time?", "Interested, but professionally cautious."],
+          ["I’m asleep", "Sent while visibly online."],
+          ["I’ll cook", "Brave, generous and slightly alarming."]
+        ]
+      }
+    ];
+
+    const screens = {
+      intro: document.getElementById("introScreen"),
+      quiz: document.getElementById("quizScreen"),
+      analysis: document.getElementById("analysisScreen"),
+      result: document.getElementById("resultScreen")
+    };
+
+    let current = 0;
+    let score = 0;
+
+    const quizVisual = document.getElementById("quizVisual");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const vibeText = document.getElementById("vibeText");
+    const questionArt = document.getElementById("questionArt");
+    const visualTitle = document.getElementById("visualTitle");
+    const visualText = document.getElementById("visualText");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionHelp = document.getElementById("questionHelp");
+    const answers = document.getElementById("answers");
+    const analysisMessage = document.getElementById("analysisMessage");
+    const terminalLine = document.getElementById("terminalLine");
+    const confettiRoot = document.getElementById("confetti");
+
+    function showScreen(name) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      quizVisual.style.background = q.color;
+      progressText.textContent = `${String(current + 1).padStart(2, "0")} / ${String(questions.length).padStart(2, "0")}`;
+      progressFill.style.width = `${((current + 1) / questions.length) * 100}%`;
+      vibeText.textContent = q.vibe;
+      questionArt.innerHTML = q.art;
+      visualTitle.textContent = q.visualTitle;
+      visualText.textContent = q.visualText;
+      questionNumber.textContent = q.number;
+      questionTitle.textContent = q.title;
+      questionHelp.textContent = q.help;
+      answers.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "answer-button";
+        button.innerHTML = `
+          <span class="answer-key">${String.fromCharCode(65 + index)}</span>
+          <span class="answer-copy">
+            <strong>${option[0]}</strong>
+            <span>${option[1]}</span>
+          </span>
+          <span class="answer-arrow">↗</span>
+        `;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answers.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(index) {
+      score += (index + 1) * 9;
+
+      if (current < questions.length - 1) {
+        current += 1;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        runAnalysis();
+      }
+    }
+
+    function runAnalysis() {
+      showScreen("analysis");
+
+      const messages = [
+        ["Comparing your answers with three glitter-covered spreadsheets.", "> CROSS-CHECKING GLITTER DATA..."],
+        ["Measuring unnecessary dramatic pauses.", "> DRAMA LEVEL: BEAUTIFULLY HIGH"],
+        ["Calculating your brunch-to-chaos ratio.", "> BRUNCH INDEX CONFIRMED"],
+        ["Asking one extremely confident oracle.", "> ORACLE SAYS: OBVIOUS"],
+        ["Conclusion reached. Preparing large typography.", "> PRINTING RESULT..."]
+      ];
+
+      let step = 0;
+      analysisMessage.textContent = messages[0][0];
+      terminalLine.textContent = messages[0][1];
+
+      const interval = setInterval(() => {
+        step += 1;
+
+        if (step < messages.length) {
+          analysisMessage.textContent = messages[step][0];
+          terminalLine.textContent = messages[step][1];
+        } else {
+          clearInterval(interval);
+          showScreen("result");
+          launchConfetti();
+        }
+      }, 700);
+    }
+
+    function launchConfetti() {
+      confettiRoot.innerHTML = "";
+      const colors = ["#F45AA5", "#3155E7", "#46C7D8", "#F8DF45", "#F1783B", "#8BD66D"];
+
+      for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+        piece.style.animationDelay = `${Math.random() * .6}s`;
+        piece.style.setProperty("--drift", `${-170 + Math.random() * 340}px`);
+        piece.style.setProperty("--spin", `${360 + Math.random() * 900}deg`);
+        confettiRoot.appendChild(piece);
+      }
+
+      setTimeout(() => confettiRoot.innerHTML = "", 5600);
+    }
+
+    async function shareResult() {
+      const data = {
+        title: "Vibe Check",
+        text: "I took a completely unofficial vibe test and the result was extremely loud.",
+        url: window.location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(data);
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(`${data.text} ${data.url}`);
+          const button = document.getElementById("shareButton");
+          const original = button.textContent;
+          button.textContent = "Copied ✓";
+          setTimeout(() => button.textContent = original, 1700);
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("startButton").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      renderQuestion();
+      showScreen("quiz");
+    });
+
+    document.getElementById("restartButton").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      confettiRoot.innerHTML = "";
+      showScreen("intro");
+    });
+
+    document.getElementById("shareButton").addEventListener("click", shareResult);
+  </script>
+</body>
+</html>
